@@ -261,7 +261,7 @@ namespace KyrsachGR
             }
             else
             {
-                // Если скидки нет, просто выводим цену
+                // Если скидки нет, просто выводим цену!
                 var lblNewPrice = new Label
                 {
                     Text = $"{originalPrice:F0}р",

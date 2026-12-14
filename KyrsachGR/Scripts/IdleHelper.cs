@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Configuration;
 using System.Windows.Forms;
+using KyrsachGR.Forms;
+using KyrsachGR.Scripts;
+
+
 
 namespace KyrsachGR.Scripts
 {
@@ -28,7 +32,7 @@ namespace KyrsachGR.Scripts
             int seconds = 30;
             try
             {
-                string configValue = ConfigurationManager.AppSettings["IdleTimeoutSeconds"];
+                string configValue = ConfigurationSettings.AppSettings["IdleTimeoutSeconds"];
                 if (!string.IsNullOrEmpty(configValue))
                     seconds = Convert.ToInt32(configValue);
             }

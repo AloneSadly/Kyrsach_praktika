@@ -1,6 +1,7 @@
 ﻿using KyrsachGR.Scripts;
 using System;
 using System.Windows.Forms;
+using KyrsachGR.Forms;
 
 namespace KyrsachGR
 {

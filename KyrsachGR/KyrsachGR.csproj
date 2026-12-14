@@ -175,6 +175,7 @@
     <Compile Include="Forms\WelcomeAdmForm.Designer.cs">
       <DependentUpon>WelcomeAdmForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Scripts\IdleHelper.cs" />
     <Compile Include="Scripts\TextChange.cs" />
     <EmbeddedResource Include="Forms\AccountingForm.resx">
       <DependentUpon>AccountingForm.cs</DependentUpon>

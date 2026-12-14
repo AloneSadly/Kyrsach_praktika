@@ -92,7 +92,7 @@ namespace KyrsachGR
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
-                    // Можно обновить какие-то данные, если нужно
+
                 }
             }
         }

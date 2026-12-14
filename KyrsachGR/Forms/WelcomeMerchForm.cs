@@ -2,6 +2,7 @@
 using System;
 using System.Data;
 using System.Windows.Forms;
+using KyrsachGR.Forms;
 
 namespace KyrsachGR
 {
@@ -83,6 +84,17 @@ namespace KyrsachGR
                 }
             }
             base.OnFormClosing(e);
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            using (var form = new WriteOffForm(currentLogin))
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    // Можно обновить какие-то данные, если нужно
+                }
+            }
         }
     }
 }

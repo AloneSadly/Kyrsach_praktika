@@ -126,20 +126,30 @@ namespace KyrsachGR
             if (row["image_path"] != DBNull.Value)
                 imgBytes = (byte[])row["image_path"];
 
+            // --- РАСЧЕТ СКИДКИ ПО ТЗ ---
+            int stock = Convert.ToInt32(row["stock_quantity"]);
+            int discountPercent = 0;
+            if (stock > 1000) discountPercent = 20;
+            else if (stock > 500) discountPercent = 15;
+            else if (stock > 200) discountPercent = 10;
+
+            decimal originalPrice = Convert.ToDecimal(row["price"]);
+            decimal finalPrice = originalPrice - (originalPrice * discountPercent / 100);
+
             var item = new CartItem
             {
                 ProductId = Convert.ToInt32(row["id"]),
                 Name = row["name"].ToString(),
-                Price = Convert.ToDecimal(row["price"]),
+                Price = originalPrice, // В корзину кладем оригинальную цену (или можно класть финальную, зависит от логики)
                 ImageData = imgBytes,
-                MaxStock = Convert.ToInt32(row["stock_quantity"])
+                MaxStock = stock
             };
 
-            // Увеличиваем карточку, чтобы влезло больше текста
+            // --- СОЗДАНИЕ КАРТОЧКИ (3 КОЛОНКИ) ---
             Panel card = new Panel
             {
-                Width = 220,
-                Height = 340,
+                Width = 350, // Шире, так как 3 колонки
+                Height = 160,
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(10),
@@ -147,99 +157,146 @@ namespace KyrsachGR
                 Tag = item
             };
 
-            // 1. Картинка
+            // 1 КОЛОНКА: Фото (Слева)
             var pb = new PictureBox
             {
-                Width = 200,
-                Height = 160,
-                Location = new Point(9, 10),
+                Width = 120,
+                Height = 120,
+                Location = new Point(10, 20),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.FromArgb(245, 245, 245),
-                Image = LoadProductImage(item.ImageData)
+                BackColor = Color.FromArgb(245, 245, 245)
             };
 
-            // 2. Название (жирное)
+            // Заглушка, если фото нет
+            if (item.ImageData != null && item.ImageData.Length > 0)
+            {
+                using (MemoryStream ms = new MemoryStream(item.ImageData))
+                using (Image img = Image.FromStream(ms))
+                {
+                    pb.Image = new Bitmap(img);
+                }
+            }
+            else
+            {
+                pb.Image = Properties.Resources.placeholder; // Картинка из ресурсов
+            }
+
+            // 2 КОЛОНКА: Информация (Центр)
             var lblName = new Label
             {
                 Text = item.Name,
-                Location = new Point(9, 175),
-                Width = 200,
+                Location = new Point(140, 15),
+                Width = 130,
                 Height = 40,
                 Font = new Font("Verdana", 9, FontStyle.Bold),
                 ForeColor = Color.FromArgb(50, 50, 50)
             };
 
-            // 3. Артикул и Категория (серые, мелкие)
             var lblInfo = new Label
             {
-                Text = $"Арт: {row["article"]} | {row["category"]}",
-                Location = new Point(9, 215),
-                Width = 200,
-                Font = new Font("Verdana", 8),
+                Text = $"Арт: {row["article"]}\n{row["width"]}x{row["length"]} м\n{row["country"]}",
+                Location = new Point(140, 55),
+                Width = 130,
+                Height = 50,
+                Font = new Font("Verdana", 7.5f),
                 ForeColor = Color.Gray
             };
 
-            // 4. Размер, материал и страна (серые, мелкие)
-            var lblDetails = new Label
+            var lblStock = new Label
             {
-                Text = $"{row["width"]}x{row["length"]} м | {row["material"]}\n{row["country"]} | {row["color"]}",
-                Location = new Point(9, 235),
-                Width = 200,
-                Height = 35,
+                Name = "lblStock",
+                Text = $"Остаток: {stock}",
+                Location = new Point(140, 115),
+                Width = 130,
                 Font = new Font("Verdana", 8),
                 ForeColor = Color.DimGray
             };
 
-            // 5. Цена (зеленая, крупная)
-            var lblPrice = new Label
+            // 3 КОЛОНКА: Скидка и Цена (Справа)
+            var panelPrice = new Panel
             {
-                Text = $"{item.Price:F2} руб.",
-                Location = new Point(9, 275),
-                Width = 200,
-                Font = new Font("Verdana", 12, FontStyle.Bold),
-                ForeColor = Color.FromArgb(76, 175, 80)
+                Location = new Point(275, 15),
+                Width = 65,
+                Height = 120
             };
 
-            // 6. Остаток
-            var lblStock = new Label
+            if (discountPercent > 0)
             {
-                Name = "lblStock",
-                Text = $"Остаток: {row["stock_quantity"]}",
-                Location = new Point(9, 310),
-                Width = 200,
-                Font = new Font("Verdana", 8),
-                ForeColor = Color.Gray
-            };
+                // Если есть скидка, показываем старую цену (зачеркнутую) и новую
+                var lblOldPrice = new Label
+                {
+                    Text = $"{originalPrice:F0}р",
+                    Location = new Point(0, 30),
+                    Width = 65,
+                    Font = new Font("Verdana", 8, FontStyle.Strikeout),
+                    ForeColor = Color.Gray,
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
 
-            card.Controls.AddRange(new Control[] { pb, lblName, lblInfo, lblDetails, lblPrice, lblStock });
+                var lblDiscountBadge = new Label
+                {
+                    Text = $"-{discountPercent}%",
+                    Location = new Point(0, 50),
+                    Width = 65,
+                    Height = 25,
+                    Font = new Font("Verdana", 10, FontStyle.Bold),
+                    ForeColor = Color.White,
+                    BackColor = Color.FromArgb(244, 67, 54), // Красный фон
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
 
-            // 7. ВСПЛЫВАЮЩАЯ ПОДСКАЗКА (ToolTip) с описанием и производителем
+                var lblNewPrice = new Label
+                {
+                    Text = $"{finalPrice:F0}р",
+                    Location = new Point(0, 80),
+                    Width = 65,
+                    Font = new Font("Verdana", 11, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(76, 175, 80), // Зеленый
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
+
+                panelPrice.Controls.Add(lblOldPrice);
+                panelPrice.Controls.Add(lblDiscountBadge);
+                panelPrice.Controls.Add(lblNewPrice);
+            }
+            else
+            {
+                // Если скидки нет, просто выводим цену
+                var lblNewPrice = new Label
+                {
+                    Text = $"{originalPrice:F0}р",
+                    Location = new Point(0, 50),
+                    Width = 65,
+                    Font = new Font("Verdana", 11, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(76, 175, 80),
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
+                panelPrice.Controls.Add(lblNewPrice);
+            }
+
+            // Собираем карточку
+            card.Controls.Add(pb);
+            card.Controls.Add(lblName);
+            card.Controls.Add(lblInfo);
+            card.Controls.Add(lblStock);
+            card.Controls.Add(panelPrice);
+
+            // Всплывающая подсказка (описание)
             ToolTip toolTip = new ToolTip();
-            toolTip.AutoPopDelay = 10000; // Держится 10 секунд
-            toolTip.InitialDelay = 500;
-            toolTip.ReshowDelay = 100;
-
-            string tooltipText = $"Производитель: {row["manufacturer"]}\n" +
-                                 $"Рисунок: {row["pattern"]}\n\n" +
-                                 $"{row["description"]}";
-
-            // Привязываем подсказку ко всем элементам карточки
-            toolTip.SetToolTip(card, tooltipText);
-            toolTip.SetToolTip(pb, tooltipText);
-            toolTip.SetToolTip(lblName, tooltipText);
-            toolTip.SetToolTip(lblDetails, tooltipText);
+            toolTip.SetToolTip(card, row["description"].ToString());
+            toolTip.SetToolTip(pb, row["description"].ToString());
 
             // Эффект наведения
             card.MouseEnter += (s, e) => card.BackColor = Color.FromArgb(240, 248, 255);
             card.MouseLeave += (s, e) => card.BackColor = Color.White;
 
-            // События клика (двойной клик)
+            // Событие двойного клика (добавление в корзину)
             EventHandler onDoubleClick = (s, e) => AddToCart(item);
             card.DoubleClick += onDoubleClick;
             pb.DoubleClick += onDoubleClick;
             lblName.DoubleClick += onDoubleClick;
-            lblPrice.DoubleClick += onDoubleClick;
 
+            // Контекстное меню
             card.ContextMenuStrip = contextMenuProduct;
             contextMenuProduct.Items[0].Tag = item;
 

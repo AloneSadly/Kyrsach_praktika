@@ -383,7 +383,7 @@ namespace KyrsachGR
                     return dt;
                 }
             }
-            catch { return new DataTable(); } 
+            catch { return new DataTable(); } //s
         }
         public static void DeleteUser(int userId)
         {

@@ -37,7 +37,7 @@
             this.panelLeft.Controls.Add(this.label2);
             this.panelLeft.Controls.Add(this.label1);
             this.panelLeft.Location = new System.Drawing.Point(11, 12);
-            this.panelLeft.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelLeft.Margin = new System.Windows.Forms.Padding(2);
             this.panelLeft.Name = "panelLeft";
             this.panelLeft.Size = new System.Drawing.Size(345, 406);
             this.panelLeft.TabIndex = 1;
@@ -50,7 +50,7 @@
             this.button2.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.button2.ForeColor = System.Drawing.Color.White;
             this.button2.Location = new System.Drawing.Point(22, 337);
-            this.button2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button2.Margin = new System.Windows.Forms.Padding(2);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(300, 41);
             this.button2.TabIndex = 0;
@@ -66,7 +66,7 @@
             this.button1.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.button1.ForeColor = System.Drawing.Color.White;
             this.button1.Location = new System.Drawing.Point(22, 203);
-            this.button1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button1.Margin = new System.Windows.Forms.Padding(2);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(300, 41);
             this.button1.TabIndex = 1;
@@ -82,7 +82,7 @@
             this.button5.Font = new System.Drawing.Font("Verdana", 10F, System.Drawing.FontStyle.Bold);
             this.button5.ForeColor = System.Drawing.Color.White;
             this.button5.Location = new System.Drawing.Point(22, 146);
-            this.button5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button5.Margin = new System.Windows.Forms.Padding(2);
             this.button5.Name = "button5";
             this.button5.Size = new System.Drawing.Size(300, 41);
             this.button5.TabIndex = 2;
@@ -98,7 +98,7 @@
             this.label3.Location = new System.Drawing.Point(19, 93);
             this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(268, 16);
+            this.label3.Size = new System.Drawing.Size(269, 16);
             this.label3.TabIndex = 3;
             this.label3.Text = "Номер телефона: +7(9**)-***-**-98";
             // 
@@ -110,7 +110,7 @@
             this.label2.Location = new System.Drawing.Point(19, 69);
             this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(150, 16);
+            this.label2.Size = new System.Drawing.Size(151, 16);
             this.label2.TabIndex = 4;
             this.label2.Text = "Доступ: \"Товаровед\"";
             // 
@@ -130,7 +130,7 @@
             this.panelRight.BackColor = System.Drawing.Color.White;
             this.panelRight.Controls.Add(this.pictureBox1);
             this.panelRight.Location = new System.Drawing.Point(368, 12);
-            this.panelRight.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panelRight.Margin = new System.Windows.Forms.Padding(2);
             this.panelRight.Name = "panelRight";
             this.panelRight.Size = new System.Drawing.Size(360, 406);
             this.panelRight.TabIndex = 0;
@@ -140,7 +140,7 @@
             this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
             this.pictureBox1.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pictureBox1.Margin = new System.Windows.Forms.Padding(2);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Padding = new System.Windows.Forms.Padding(30, 32, 30, 32);
             this.pictureBox1.Size = new System.Drawing.Size(360, 406);
@@ -158,7 +158,7 @@
             this.Controls.Add(this.panelLeft);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "WelcomeMerchForm";

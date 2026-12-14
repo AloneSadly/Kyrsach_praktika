@@ -19,35 +19,28 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AuthForm));
-
             this.panelCard = new System.Windows.Forms.Panel();
             this.btnCloseForm = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.lblWelcome = new System.Windows.Forms.Label();
-
             this.label1 = new System.Windows.Forms.Label();
-            this.txtLogin = new System.Windows.Forms.TextBox();
-
+            this.cmbLogin = new System.Windows.Forms.ComboBox();
             this.label2 = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.btnTogglePass = new System.Windows.Forms.Button();
-
             this.panelCaptcha = new System.Windows.Forms.Panel();
             this.lblCaptcha = new System.Windows.Forms.Label();
             this.pbCaptcha = new System.Windows.Forms.PictureBox();
             this.txtCaptcha = new System.Windows.Forms.TextBox();
             this.btnRefreshCaptcha = new System.Windows.Forms.Button();
-
             this.btnLogin = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
             this.timerBlock = new System.Windows.Forms.Timer(this.components);
-
             this.panelCard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.panelCaptcha.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbCaptcha)).BeginInit();
             this.SuspendLayout();
-
             // 
             // panelCard
             // 
@@ -56,7 +49,7 @@
             this.panelCard.Controls.Add(this.pictureBox1);
             this.panelCard.Controls.Add(this.lblWelcome);
             this.panelCard.Controls.Add(this.label1);
-            this.panelCard.Controls.Add(this.txtLogin);
+            this.panelCard.Controls.Add(this.cmbLogin);
             this.panelCard.Controls.Add(this.label2);
             this.panelCard.Controls.Add(this.txtPassword);
             this.panelCard.Controls.Add(this.btnTogglePass);
@@ -67,7 +60,6 @@
             this.panelCard.Name = "panelCard";
             this.panelCard.Size = new System.Drawing.Size(500, 480);
             this.panelCard.TabIndex = 0;
-
             // 
             // btnCloseForm
             // 
@@ -83,7 +75,6 @@
             this.btnCloseForm.Text = "✕";
             this.btnCloseForm.UseVisualStyleBackColor = false;
             this.btnCloseForm.Click += new System.EventHandler(this.btnExit_Click);
-
             // 
             // pictureBox1
             // 
@@ -94,7 +85,6 @@
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 6;
             this.pictureBox1.TabStop = false;
-
             // 
             // lblWelcome
             // 
@@ -103,10 +93,9 @@
             this.lblWelcome.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(50)))), ((int)(((byte)(50)))));
             this.lblWelcome.Location = new System.Drawing.Point(145, 150);
             this.lblWelcome.Name = "lblWelcome";
-            this.lblWelcome.Size = new System.Drawing.Size(210, 23);
+            this.lblWelcome.Size = new System.Drawing.Size(177, 23);
             this.lblWelcome.TabIndex = 101;
             this.lblWelcome.Text = "Вход в систему";
-
             // 
             // label1
             // 
@@ -115,20 +104,19 @@
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
             this.label1.Location = new System.Drawing.Point(70, 195);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(48, 16);
+            this.label1.Size = new System.Drawing.Size(176, 16);
             this.label1.TabIndex = 3;
-            this.label1.Text = "Логин";
-
+            this.label1.Text = "Выберите пользователя:";
             // 
-            // txtLogin
+            // cmbLogin
             // 
-            this.txtLogin.Font = new System.Drawing.Font("Verdana", 11F);
-            this.txtLogin.Location = new System.Drawing.Point(70, 215);
-            this.txtLogin.MaxLength = 25;
-            this.txtLogin.Name = "txtLogin";
-            this.txtLogin.Size = new System.Drawing.Size(360, 25);
-            this.txtLogin.TabIndex = 8;
-
+            this.cmbLogin.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLogin.Font = new System.Drawing.Font("Verdana", 11F);
+            this.cmbLogin.FormattingEnabled = true;
+            this.cmbLogin.Location = new System.Drawing.Point(70, 215);
+            this.cmbLogin.Name = "cmbLogin";
+            this.cmbLogin.Size = new System.Drawing.Size(360, 26);
+            this.cmbLogin.TabIndex = 8;
             // 
             // label2
             // 
@@ -140,7 +128,6 @@
             this.label2.Size = new System.Drawing.Size(56, 16);
             this.label2.TabIndex = 4;
             this.label2.Text = "Пароль";
-
             // 
             // txtPassword
             // 
@@ -150,7 +137,6 @@
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(325, 25);
             this.txtPassword.TabIndex = 2;
-
             // 
             // btnTogglePass
             // 
@@ -165,7 +151,6 @@
             this.btnTogglePass.Text = "👁";
             this.btnTogglePass.UseVisualStyleBackColor = false;
             this.btnTogglePass.Click += new System.EventHandler(this.btnTogglePass_Click);
-
             // 
             // panelCaptcha
             // 
@@ -178,7 +163,6 @@
             this.panelCaptcha.Size = new System.Drawing.Size(360, 60);
             this.panelCaptcha.TabIndex = 102;
             this.panelCaptcha.Visible = false;
-
             // 
             // lblCaptcha
             // 
@@ -190,7 +174,6 @@
             this.lblCaptcha.Size = new System.Drawing.Size(179, 16);
             this.lblCaptcha.TabIndex = 0;
             this.lblCaptcha.Text = "Введите код с картинки:";
-
             // 
             // pbCaptcha
             // 
@@ -201,7 +184,6 @@
             this.pbCaptcha.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.pbCaptcha.TabIndex = 2;
             this.pbCaptcha.TabStop = false;
-
             // 
             // txtCaptcha
             // 
@@ -211,7 +193,6 @@
             this.txtCaptcha.Name = "txtCaptcha";
             this.txtCaptcha.Size = new System.Drawing.Size(160, 25);
             this.txtCaptcha.TabIndex = 1;
-
             // 
             // btnRefreshCaptcha
             // 
@@ -226,7 +207,6 @@
             this.btnRefreshCaptcha.Text = "↻";
             this.btnRefreshCaptcha.UseVisualStyleBackColor = false;
             this.btnRefreshCaptcha.Click += new System.EventHandler(this.btnRefreshCaptcha_Click);
-
             // 
             // btnLogin
             // 
@@ -242,7 +222,6 @@
             this.btnLogin.Text = "Войти";
             this.btnLogin.UseVisualStyleBackColor = false;
             this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
-
             // 
             // btnExit
             // 
@@ -258,17 +237,15 @@
             this.btnExit.Text = "Выход";
             this.btnExit.UseVisualStyleBackColor = false;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
-
             // 
             // timerBlock
             // 
             this.timerBlock.Interval = 10000;
             this.timerBlock.Tick += new System.EventHandler(this.timerBlock_Tick);
-
             // 
             // AuthForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.ClientSize = new System.Drawing.Size(524, 504);
@@ -280,7 +257,6 @@
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Авторизация";
             this.Load += new System.EventHandler(this.AuthForm_Load);
-
             this.panelCard.ResumeLayout(false);
             this.panelCard.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
@@ -288,6 +264,7 @@
             this.panelCaptcha.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbCaptcha)).EndInit();
             this.ResumeLayout(false);
+
         }
 
         #endregion
@@ -296,7 +273,7 @@
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label lblWelcome;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox txtLogin;
+        private System.Windows.Forms.ComboBox cmbLogin; // Изменено
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnTogglePass;

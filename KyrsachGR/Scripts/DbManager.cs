@@ -367,6 +367,24 @@ namespace KyrsachGR
                 throw new Exception("Ошибка загрузки пользователей: " + ex.Message);
             }
         }
+        public static DataTable GetUsersForLogin()
+        {
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(connStr))
+                {
+                    conn.Open();
+                    // Получаем ФИО и Логин, сортируем по ФИО
+                    string sql = "SELECT full_name, login FROM users ORDER BY full_name";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn);
+                    MySqlDataAdapter da = new MySqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    return dt;
+                }
+            }
+            catch { return new DataTable(); } //s
+        }
         public static void DeleteUser(int userId)
         {
             try
@@ -1004,6 +1022,32 @@ namespace KyrsachGR
                 throw new Exception("Ошибка при восстановлении БД: " + ex.Message);
             }
         }
+        // Новый метод для получения текущих настроек в виде массива строк
+        public static string[] GetCurrentConnectionStrings()
+        {
+            try
+            {
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "db_config.txt");
+                if (File.Exists(path))
+                    return File.ReadAllLines(path);
+            }
+            catch { }
+            return new string[0];
+        }
 
+        // Проверка подключения только к серверу (без указания БД)
+        public static bool TestServerConnection(string server, string port, string user, string pass)
+        {
+            string testStr = $"server={server};port={port};user={user};password={pass};";
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(testStr))
+                {
+                    conn.Open();
+                    return true;
+                }
+            }
+            catch { return false; }
+        }
     }
 }

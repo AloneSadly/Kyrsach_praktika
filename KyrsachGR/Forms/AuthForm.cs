@@ -1,13 +1,6 @@
 ﻿using KyrsachGR.Scripts;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace KyrsachGR
@@ -17,39 +10,48 @@ namespace KyrsachGR
         private CaptchaGenerator captchaGenerator = new CaptchaGenerator();
         private int failedAttempts = 0;
         private bool isPasswordVisible = false;
-        // ============================================================
-        // Формат: логин -> (пароль, роль)
-        // ============================================================
-        private readonly Dictionary<string, (string Password, string Role)> testUsers =
-            new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "admin",   ("admin123",   "1") } // 1 - Администратор
-        };
 
         public AuthForm()
         {
             InitializeComponent();
-            TextChange.TextChangeEng(txtLogin);
         }
+
         private void AuthForm_Load(object sender, EventArgs e)
         {
+            txtPassword.PasswordChar = '*';
+
+            // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ В COMBOBOX
             try
             {
-                txtPassword.PasswordChar = '*';
+                DataTable users = DbManager.GetUsersForLogin();
+                if (users.Rows.Count > 0)
+                {
+                    cmbLogin.DataSource = users;
+                    cmbLogin.DisplayMember = "full_name"; // Показываем ФИО
+                    cmbLogin.ValueMember = "login";       // Внутри храним логин
+                }
+                else
+                {
+                    // Если БД пуста или недоступна, показываем хотя бы админа
+                    cmbLogin.Items.Add("Администратор (admin)");
+                }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show(ex.Message);
+                cmbLogin.Items.Add("Администратор (admin)");
             }
         }
+
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtLogin.Text))
+            // 1. Проверка выбора логина
+            if (cmbLogin.SelectedItem == null)
             {
-                MessageBox.Show("Выберите логин!");
+                MessageBox.Show("Выберите учетную запись!");
                 return;
             }
-            // Проверка капчи
+
+            // 2. Проверка капчи
             if (pbCaptcha.Visible)
             {
                 if (txtCaptcha.Text.Trim().ToUpper() != captchaGenerator.Text)
@@ -59,40 +61,28 @@ namespace KyrsachGR
                     return;
                 }
             }
-            string login = txtLogin.Text.Trim();
+
+            // Получаем логин из ComboBox (ValueMember) и пароль
+            string login = cmbLogin.SelectedValue?.ToString();
             string password = txtPassword.Text;
 
-            if (login.Length < 4 || login.Length > 32)
+            // Если в ComboBox был добавлен хардкод-элемент строкой (когда БД недоступна)
+            if (login == null && cmbLogin.SelectedItem.ToString().Contains("admin"))
             {
-                MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                login = "admin";
+            }
+
+            // ============================================================
+            // 3. ПРОВЕРКА ХАРДКОД-АДМИНИСТРАТОРА (admin/admin)
+            // ============================================================
+            if (login == "admin" && password == "admin")
+            {
+                OpenFormByRole("Администратор", login);
                 return;
             }
-            if (password.Length < 8 || password.Length > 64)
-            {
-                MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+
             // ============================================================
-            // 1. СНАЧАЛА ПРОВЕРЯЕМ ХАРДКОД-ПОЛЬЗОВАТЕЛЕЙ
-            // ============================================================
-            if (testUsers.ContainsKey(login))
-            {
-                var testUser = testUsers[login];
-                if (testUser.Password == password)
-                {
-                    // Успех через хардкод
-                    OpenFormByRole(testUser.Role, login);
-                    return;
-                }
-                else
-                {
-                    // Неверный пароль для тестового пользователя
-                    HandleFailedLogin();
-                    return;
-                }
-            }
-            // ============================================================
-            // 2. ЕСЛИ ЛОГИН НЕ НАЙДЕН В ХАРДКОДЕ - ИЩЕМ В БД
+            // 4. ПРОВЕРКА В БАЗЕ ДАННЫХ
             // ============================================================
             try
             {
@@ -104,52 +94,47 @@ namespace KyrsachGR
                 }
                 else
                 {
+                    // СТРОГОЕ СООБЩЕНИЕ ИЗ ТЗ
+                    MessageBox.Show("Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные",
+                        "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     HandleFailedLogin();
                 }
             }
             catch (Exception ex)
             {
-                // Если БД недоступна, показываем понятное сообщение
                 MessageBox.Show("Ошибка подключения к БД: " + ex.Message);
             }
         }
+
         private void OpenFormByRole(string role, string login)
         {
             Form nextForm = null;
-            // Приводим к нижнему регистру
-            // и убираем пробелы на всякий случай
             string cleanRole = role.Trim().ToLower();
 
-            switch (cleanRole)
+            if (cleanRole.Contains("администратор") || cleanRole == "admin" || cleanRole == "1")
+                nextForm = new WelcomeAdmForm(login);
+            else if (cleanRole.Contains("товаровед") || cleanRole == "manager" || cleanRole == "2")
+                nextForm = new WelcomeMerchForm(login);
+            else if (cleanRole.Contains("продавец") || cleanRole == "seller" || cleanRole == "3")
+                nextForm = new Order_create(login);
+            else
             {
-                case "1":
-                case "admin":
-                case "администратор":
-                    nextForm = new WelcomeAdmForm(login);
-                    break;
-                case "2":
-                case "manager":
-                case "товаровед":
-                    nextForm = new WelcomeMerchForm(login);
-                    break;
-                case "3":
-                case "seller":
-                case "user":
-                case "продавец":
-                    nextForm = new Order_create(login);
-                    break;
-                default:
-                    MessageBox.Show($"Неизвестная роль: {role}. Обратитесь к администратору.");
-                    return;
+                MessageBox.Show($"Неизвестная роль: {role}.");
+                return;
             }
+
             this.Hide();
             nextForm.ShowDialog();
             this.Close();
         }
+
+        // --- ОСТАЛЬНЫЕ МЕТОДЫ (КАПЧА, БЛОКИРОВКА) ОСТАВЛЯЕМ БЕЗ ИЗМЕНЕНИЙ ---
+
         private void HandleFailedLogin()
         {
             failedAttempts++;
-            MessageBox.Show($"Неверный логин или пароль. Попытка {failedAttempts}");
+            // (Убрал первое сообщение, так как оно уже показывается выше в btnLogin_Click)
+
             if (failedAttempts == 1)
             {
                 ShowCaptcha(true);
@@ -160,11 +145,12 @@ namespace KyrsachGR
                 BlockInterface();
             }
         }
+
         private void BlockInterface()
         {
             MessageBox.Show("Слишком много неудачных попыток. Подождите 10 секунд.");
 
-            txtLogin.Enabled = false;
+            cmbLogin.Enabled = false;
             txtPassword.Enabled = false;
             btnLogin.Enabled = false;
             btnExit.Enabled = false;
@@ -173,63 +159,42 @@ namespace KyrsachGR
 
             timerBlock.Start();
         }
+
         private void timerBlock_Tick(object sender, EventArgs e)
         {
             timerBlock.Stop();
-
-            txtLogin.Enabled = true;
+            cmbLogin.Enabled = true;
             txtPassword.Enabled = true;
             btnLogin.Enabled = true;
             btnExit.Enabled = true;
             txtCaptcha.Enabled = true;
             btnRefreshCaptcha.Enabled = true;
-
             RefreshCaptcha();
         }
+
         private void ShowCaptcha(bool show)
         {
             panelCaptcha.Visible = show;
             txtCaptcha.Text = "";
-
-            if (show)
-            {
-                btnLogin.Top = 390;
-                btnExit.Top = 435;
-            }
-            else
-            {
-                btnLogin.Top = 315;
-                btnExit.Top = 360;
-            }
+            btnLogin.Top = show ? 390 : 315;
+            btnExit.Top = show ? 435 : 360;
         }
+
         private void RefreshCaptcha()
         {
             pbCaptcha.Image = captchaGenerator.Generate(pbCaptcha.Width, pbCaptcha.Height);
             txtCaptcha.Text = "";
             txtCaptcha.Focus();
         }
-        private void btnRefreshCaptcha_Click(object sender, EventArgs e)
-        {
-            RefreshCaptcha();
-        }
-        private void btnExit_Click(object sender, EventArgs e)
-        {
-            Application.Exit();
-        }
+
+        private void btnRefreshCaptcha_Click(object sender, EventArgs e) { RefreshCaptcha(); }
+        private void btnExit_Click(object sender, EventArgs e) { Application.Exit(); }
+
         private void btnTogglePass_Click(object sender, EventArgs e)
         {
             isPasswordVisible = !isPasswordVisible;
-
-            if (isPasswordVisible)
-            {
-                txtPassword.PasswordChar = '\0';
-                btnTogglePass.Text = "🙈"; // Закрытый глаз
-            }
-            else
-            {
-                txtPassword.PasswordChar = '*';
-                btnTogglePass.Text = "👁"; // Открытый глаз
-            }
+            txtPassword.PasswordChar = isPasswordVisible ? '\0' : '*';
+            btnTogglePass.Text = isPasswordVisible ? "🙈" : "👁";
         }
     }
 }

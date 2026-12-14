@@ -26,7 +26,8 @@
             this.lblWelcome = new System.Windows.Forms.Label();
 
             this.label1 = new System.Windows.Forms.Label();
-            this.txtLogin = new System.Windows.Forms.TextBox();
+            // ЗАМЕНЕНО: TextBox на ComboBox
+            this.cmbLogin = new System.Windows.Forms.ComboBox();
 
             this.label2 = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
@@ -56,7 +57,7 @@
             this.panelCard.Controls.Add(this.pictureBox1);
             this.panelCard.Controls.Add(this.lblWelcome);
             this.panelCard.Controls.Add(this.label1);
-            this.panelCard.Controls.Add(this.txtLogin);
+            this.panelCard.Controls.Add(this.cmbLogin); // Добавляем ComboBox
             this.panelCard.Controls.Add(this.label2);
             this.panelCard.Controls.Add(this.txtPassword);
             this.panelCard.Controls.Add(this.btnTogglePass);
@@ -115,19 +116,20 @@
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
             this.label1.Location = new System.Drawing.Point(70, 195);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(48, 16);
+            this.label1.Size = new System.Drawing.Size(160, 16);
             this.label1.TabIndex = 3;
-            this.label1.Text = "Логин";
+            this.label1.Text = "Выберите пользователя:";
 
             // 
-            // txtLogin
+            // cmbLogin (бывший txtLogin)
             // 
-            this.txtLogin.Font = new System.Drawing.Font("Verdana", 11F);
-            this.txtLogin.Location = new System.Drawing.Point(70, 215);
-            this.txtLogin.MaxLength = 25;
-            this.txtLogin.Name = "txtLogin";
-            this.txtLogin.Size = new System.Drawing.Size(360, 25);
-            this.txtLogin.TabIndex = 8;
+            this.cmbLogin.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLogin.Font = new System.Drawing.Font("Verdana", 11F);
+            this.cmbLogin.FormattingEnabled = true;
+            this.cmbLogin.Location = new System.Drawing.Point(70, 215);
+            this.cmbLogin.Name = "cmbLogin";
+            this.cmbLogin.Size = new System.Drawing.Size(360, 26); // Немного выше из-за шрифта ComboBox
+            this.cmbLogin.TabIndex = 8;
 
             // 
             // label2
@@ -296,7 +298,7 @@
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label lblWelcome;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox txtLogin;
+        private System.Windows.Forms.ComboBox cmbLogin; // Изменено
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnTogglePass;

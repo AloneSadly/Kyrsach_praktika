@@ -367,6 +367,24 @@ namespace KyrsachGR
                 throw new Exception("Ошибка загрузки пользователей: " + ex.Message);
             }
         }
+        public static DataTable GetUsersForLogin()
+        {
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(connStr))
+                {
+                    conn.Open();
+                    // Получаем ФИО и Логин, сортируем по ФИО
+                    string sql = "SELECT full_name, login FROM users ORDER BY full_name";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn);
+                    MySqlDataAdapter da = new MySqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    return dt;
+                }
+            }
+            catch { return new DataTable(); } //s
+        }
         public static void DeleteUser(int userId)
         {
             try

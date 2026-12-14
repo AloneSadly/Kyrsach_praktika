@@ -116,6 +116,12 @@
     <Compile Include="Forms\OrderDetailsForm.Designer.cs">
       <DependentUpon>OrderDetailsForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\WriteOffForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\WriteOffForm.Designer.cs">
+      <DependentUpon>WriteOffForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Scripts\CaptchaGenerator.cs" />
     <Compile Include="Scripts\CartItem.cs" />
     <Compile Include="Scripts\DbManager.cs" />

@@ -228,6 +228,9 @@
     <EmbeddedResource Include="Forms\WelcomeMerchForm.resx">
       <DependentUpon>WelcomeMerchForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\WriteOffForm.resx">
+      <DependentUpon>WriteOffForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

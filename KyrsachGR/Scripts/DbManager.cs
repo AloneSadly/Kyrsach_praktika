@@ -385,6 +385,56 @@ namespace KyrsachGR
             }
             catch { return new DataTable(); } //s
         }
+        // Получить ID пользователя по логину (для записи в акт списания)
+        public static int GetUserIdByLogin(string login)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connStr))
+            {
+                conn.Open();
+                string sql = "SELECT user_id FROM users WHERE login = @login LIMIT 1";
+                MySqlCommand cmd = new MySqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@login", login);
+                object res = cmd.ExecuteScalar();
+                return res != null ? Convert.ToInt32(res) : 0;
+            }
+        }
+
+        // Сохранить запись о списании и обновить остаток
+        public static void AddWriteOff(int userId, int productId, int quantity, decimal totalAmount, string reason)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connStr))
+            {
+                conn.Open();
+                MySqlTransaction trans = conn.BeginTransaction();
+                try
+                {
+                    // 1. Добавляем запись в историю списаний
+                    string sql = @"INSERT INTO write_offs (user_id, product_id, quantity, total_amount, reason) 
+                                   VALUES (@uid, @pid, @qty, @total, @reason)";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn, trans);
+                    cmd.Parameters.AddWithValue("@uid", userId);
+                    cmd.Parameters.AddWithValue("@pid", productId);
+                    cmd.Parameters.AddWithValue("@qty", quantity);
+                    cmd.Parameters.AddWithValue("@total", totalAmount);
+                    cmd.Parameters.AddWithValue("@reason", reason);
+                    cmd.ExecuteNonQuery();
+
+                    // 2. Уменьшаем остаток на складе
+                    string sqlUpdate = "UPDATE products SET stock_quantity = stock_quantity - @qty WHERE id = @pid";
+                    MySqlCommand cmdUpd = new MySqlCommand(sqlUpdate, conn, trans);
+                    cmdUpd.Parameters.AddWithValue("@qty", quantity);
+                    cmdUpd.Parameters.AddWithValue("@pid", productId);
+                    cmdUpd.ExecuteNonQuery();
+
+                    trans.Commit();
+                }
+                catch
+                {
+                    trans.Rollback();
+                    throw;
+                }
+            }
+        }
         public static void DeleteUser(int userId)
         {
             try

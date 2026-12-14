@@ -13,7 +13,7 @@ namespace KyrsachGR
             Application.SetCompatibleTextRenderingDefault(false);
 
             bool isConnected = false;
-
+            //ss
             while (!isConnected)
             {
                 try

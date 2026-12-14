@@ -13,6 +13,7 @@ namespace KyrsachGR
 
         /// <summary>
         /// Генерирует капчу. Параметр variant (от 1 до 5) задает стиль оформления.
+        /// 
         /// </summary>
         public Bitmap Generate(int width = 150, int height = 50, int variant = 1)
         {

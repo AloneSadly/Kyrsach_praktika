@@ -1,21 +1,37 @@
-﻿using KyrsachGR.Forms;
-using KyrsachGR.Scripts;
+﻿using KyrsachGR.Scripts;
 using System;
 using System.Data;
 using System.Windows.Forms;
+using KyrsachGR.Forms;
 
 namespace KyrsachGR
 {
     public partial class WelcomeAdmForm : Form
     {
         private string currentLogin;
+        private IdleHelper idleHelper; // <--- НОВОЕ ПОЛЕ
 
-        // Измененный конструктор
         public WelcomeAdmForm(string login)
         {
             InitializeComponent();
             this.currentLogin = login;
             LoadUserData();
+
+            // ИНИЦИАЛИЗАЦИЯ ТАЙМЕРА БЕЗДЕЙСТВИЯ
+            idleHelper = new IdleHelper(this, LogoutDueToIdle);
+        }
+
+        /// <summary>
+        /// Действие при истечении времени бездействия.
+        /// </summary>
+        private void LogoutDueToIdle()
+        {
+            MessageBox.Show("Вы были автоматически разлогинены из-за неактивности (более 30 секунд).",
+                "Безопасность", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            // Перезапускаем приложение, чтобы вернуть на форму авторизации
+            Application.Restart();
+            Environment.Exit(0);
         }
 
         private void LoadUserData()
@@ -46,71 +62,40 @@ namespace KyrsachGR
 
         private void button2_Click(object sender, EventArgs e)
         {
-            // Запрашиваем подтверждение
-            DialogResult result = MessageBox.Show(
-                "Вы уверены, что хотите выйти из учетной записи?",
-                "Подтверждение выхода",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+            DialogResult result = MessageBox.Show("Вы уверены, что хотите выйти из учетной записи?",
+                "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-            // Если пользователь нажал "Да", то выходим
             if (result == DialogResult.Yes)
             {
                 Application.Restart();
                 Environment.Exit(0);
             }
         }
-        private void button3_Click(object sender, EventArgs e)
-        {
-            AccountingForm acc = new AccountingForm();
-            acc.ShowDialog();
-        }
-        private void button5_Click(object sender, EventArgs e)
-        {
-            AllOrdersForm allOrders = new AllOrdersForm();
-            allOrders.Show();
-        }
-        private void button4_Click(object sender, EventArgs e)
-        {
-            ReferenceForm referenceForm = new ReferenceForm();
-            referenceForm.ShowDialog();
-        }
-        private void button1_Click(object sender, EventArgs e)
-        {
-            UsersForm usersForm = new UsersForm();
-            usersForm.ShowDialog();
-        }
+
+        // --- Кнопки переходов (оставляем как было) ---
+        private void button3_Click(object sender, EventArgs e) { using (var acc = new AccountingForm()) acc.ShowDialog(); }
+        private void button5_Click(object sender, EventArgs e) { using (var allOrders = new AllOrdersForm()) allOrders.Show(); }
+        private void button4_Click(object sender, EventArgs e) { using (var referenceForm = new ReferenceForm()) referenceForm.ShowDialog(); }
+        private void button1_Click(object sender, EventArgs e) { using (var usersForm = new UsersForm()) usersForm.ShowDialog(); }
+        private void button6_Click(object sender, EventArgs e) { using (var toolsForm = new AdminToolsForm()) toolsForm.ShowDialog(); }
+
         private void WelcomeAdmForm_FormClosed(object sender, FormClosedEventArgs e) { }
-        private void button6_Click(object sender, EventArgs e)
+
+        // ВАЖНО: При закрытии формы останавливаем таймер, чтобы не было утечек
+        protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            AdminToolsForm toolsForm = new AdminToolsForm();
-            toolsForm.ShowDialog();
+            idleHelper?.Stop();
+            base.OnFormClosed(e);
         }
 
-        private void pictureBox1_Click(object sender, EventArgs e)
-        {
-
-        }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            // Перехватываем закрытие по крестику
             if (e.CloseReason == CloseReason.UserClosing)
             {
-                DialogResult result = MessageBox.Show(
-                    "Вы уверены, что хотите закрыть программу?",
-                    "Подтверждение выхода",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (result == DialogResult.No)
-                {
-                    e.Cancel = true; // Отменяем закрытие
-                }
-                else
-                {
-                    // Если нажали Да, вызываем выход
-                    Application.Exit();
-                }
+                DialogResult result = MessageBox.Show("Вы уверены, что хотите закрыть программу?",
+                    "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (result == DialogResult.No) e.Cancel = true;
+                else Application.Exit();
             }
             base.OnFormClosing(e);
         }

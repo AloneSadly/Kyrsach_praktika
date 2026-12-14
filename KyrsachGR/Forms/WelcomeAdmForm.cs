@@ -72,7 +72,6 @@ namespace KyrsachGR
             }
         }
 
-        // --- Кнопки переходов (оставляем как было) ---
         private void button3_Click(object sender, EventArgs e) { using (var acc = new AccountingForm()) acc.ShowDialog(); }
         private void button5_Click(object sender, EventArgs e) { using (var allOrders = new AllOrdersForm()) allOrders.Show(); }
         private void button4_Click(object sender, EventArgs e) { using (var referenceForm = new ReferenceForm()) referenceForm.ShowDialog(); }
